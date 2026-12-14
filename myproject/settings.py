@@ -31,14 +31,13 @@ ALLOWED_HOSTS = ['*']
 # Application definition
 
 INSTALLED_APPS = [
-    "daphne",  # Must be first for ASGI support
+    "django_asgi_realtime",  # WebSockets; before staticfiles, so runserver serves them
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    "channels",
     "liveview",
     "app",
 ]
@@ -75,14 +74,17 @@ WSGI_APPLICATION = 'myproject.wsgi.application'
 # ASGI configuration
 ASGI_APPLICATION = "myproject.asgi.application"
 
-# Configure Channels with Redis
-CHANNEL_LAYERS = {
+# Django LiveView on django-asgi-realtime
+LIVEVIEW_TRANSPORT = "realtime"
+
+# Messages between connections and processes, in a SQLite file: no extra
+# service, shared by every process of the machine. For several machines, use
+# Redis or PostgreSQL: https://django-liveview.andros.dev/docs/deployment/
+PUBSUB = {
     "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": [("redis", 6379)],
-        },
-    },
+        "BACKEND": "django_asgi_realtime.pubsub.backends.sqlite.SQLitePubSub",
+        "LOCATION": BASE_DIR / "pubsub.sqlite3",
+    }
 }
 
 

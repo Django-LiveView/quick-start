@@ -16,8 +16,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from liveview.realtime import liveview_path
 
 urlpatterns = [
+    liveview_path(),  # WebSocket: ws/liveview/<str:room_name>/
     path('admin/', admin.site.urls),
     path('', include('app.urls')),
 ]
